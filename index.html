@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Wumpus World AI</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: white;
+}
+
+/* MAIN LAYOUT */
+.wrapper {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* LEFT CONTROLS */
+.sidebar {
+    width: 250px;
+    background: rgba(30, 41, 59, 0.95);
+    padding: 15px;
+}
+
+/* CENTER GRID */
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+/* RIGHT DASHBOARD */
+.dashboard {
+    width: 260px;
+    background: rgba(15, 23, 42, 0.95);
+    padding: 15px;
+}
+
+/* GRID */
+#grid {
+    display: grid;
+    gap: 5px;
+    margin-top: 20px;
+}
+
+/* CELLS */
+.cell {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 18px;
+}
+
+/* COLORS */
+.safe { background: #22c55e; }
+.unknown { background: #64748b; }
+.danger { background: #ef4444; }
+.gold { background: #facc15; color: black; }
+
+/* BUTTONS */
+button {
+    width: 100%;
+    margin: 5px 0;
+    padding: 8px;
+    border: none;
+    border-radius: 6px;
+    background: #334155;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #475569;
+}
+
+input {
+    width: 90%;
+    padding: 5px;
+    margin: 5px 0;
+    border-radius: 5px;
+    border: none;
+}
+
+#winMsg {
+    margin-top: 10px;
+    color: #facc15;
+    font-weight: bold;
+}
+
+h3 { margin-top: 0; }
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <div class="sidebar">
+        <h3>🎮 Controls</h3>
+
+        Rows
+        <input id="rows" type="number" value="5" min="3" max="20">
+
+        Cols
+        <input id="cols" type="number" value="5" min="3" max="20">
+
+        <button onclick="setSize()">Apply</button>
+
+        <hr>
+
+        <button onclick="move('up')">⬆️ Up</button>
+        <button onclick="move('left')">⬅️ Left</button>
+        <button onclick="move('down')">⬇️ Down</button>
+        <button onclick="move('right')">➡️ Right</button>
+
+        <hr>
+
+        <button onclick="autoMove()">🤖 Auto</button>
+        <button onclick="reset()">🔄 Reset</button>
+
+        <div id="winMsg"></div>
+    </div>
+
+    <div class="main">
+        <h2>🧠 Wumpus World AI</h2>
+        <div id="grid"></div>
+    </div>
+
+    <div class="dashboard">
+        <h3>📊 Dashboard</h3>
+
+        <p><b>Status:</b><br><span id="status"></span></p>
+        <p><b>Steps:</b><br><span id="steps"></span></p>
+        <p><b>Percepts:</b><br><span id="percepts"></span></p>
+    </div>
+
+</div>
+
+<script>
+
+let gameWon = false;
+
+async function fetchState(){
+    let res = await fetch('/state');
+    let data = await res.json();
+
+    let grid = document.getElementById("grid");
+    grid.innerHTML = "";
+
+    grid.style.gridTemplateColumns = `repeat(${data.cols}, 55px)`;
+
+    gameWon = data.status.includes("GOLD") || data.status.includes("WIN");
+
+    data.cells.forEach(c => {
+        let div = document.createElement("div");
+        div.classList.add("cell");
+
+        if (c.danger) div.classList.add("danger");
+        else if (c.gold) div.classList.add("gold");
+        else if (c.visited) div.classList.add("safe");
+        else div.classList.add("unknown");
+
+        div.innerText = c.label;
+        grid.appendChild(div);
+    });
+
+    status.innerText = data.status;
+    steps.innerText = data.steps;
+    percepts.innerText = data.percepts.join(", ") || "None";
+
+    document.getElementById("winMsg").innerText =
+        gameWon ? "🏆 YOU FOUND THE GOLD!" : "";
+}
+
+/* MOVES */
+function move(d){ if(!gameWon) fetch(`/move/${d}`).then(fetchState); }
+function autoMove(){ if(!gameWon) fetch('/auto').then(fetchState); }
+
+/* ✅ ONLY CHANGE: RANDOM START STATE */
+function reset(){ 
+    fetch('/reset?random=1').then(fetchState); 
+}
+
+function setSize(){
+    let r = document.getElementById("rows").value;
+    let c = document.getElementById("cols").value;
+    fetch(`/set_size/${r}/${c}`).then(fetchState);
+}
+
+/* AUTO START WITH RANDOM STATE */
+reset();
+
+setInterval(fetchState, 1000);
+
+</script>
+
+</body>
+</html>
