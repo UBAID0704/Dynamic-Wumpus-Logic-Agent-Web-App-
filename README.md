@@ -59,3 +59,37 @@ The system follows a simple AI simulation loop:
 ---
 
 ## 📁 Project Structure
+- app.py → Flask backend (game logic + APIs)
+- index.html → Frontend UI (grid + controls)
+
+
+---
+
+## 🚀 How to Run
+
+### 1️⃣ Install Flask
+bash
+- pip install flask
+### 2️⃣ Run the server
+python app.py
+### 3️⃣ Open in browser
+http://127.0.0.1:5000
+## 🎮 Controls
+- ⬆️ Move Up
+- ⬇️ Move Down
+- ⬅️ Move Left
+- ➡️ Move Right
+##🤖 Auto Explore
+-🔄 Reset Game
+-📏 Change Grid Size
+-🏆 Goal of the Game
+
+### Help the agent:
+
+- Avoid dangers 💀👾
+- Use percept clues intelligently
+- Find the gold 💰 safely
+
+## 👨‍💻 Author
+
+Developed by Ubaid
